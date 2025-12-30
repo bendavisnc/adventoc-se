@@ -1,6 +1,6 @@
 package aoc.twentytwentyfive.one
 
-import aoc.twentytwentyfive.one.{DialStep, SecretEntrance}
+import aoc.twentytwentyfive.one.{ DialStep, SecretEntrance }
 import org.scalatest.funsuite.AnyFunSuite
 
 class SecretEntranceTest extends AnyFunSuite {
@@ -12,7 +12,8 @@ class SecretEntranceTest extends AnyFunSuite {
   }
 
   test("dialsteps are applied correctly") {
-    val dialsteps = List("L68", "L30", "R48", "L5", "R60", "L55", "L1", "L99", "R14", "L82").map(DialStep.apply)
+    val dialsteps =
+      List("L68", "L30", "R48", "L5", "R60", "L55", "L1", "L99", "R14", "L82").map(DialStep.apply)
     val dial = SecretEntrance.applyDialSteps(dialsteps)
     assert(3 == dial.hits)
     assert(6 == dial.passes)
