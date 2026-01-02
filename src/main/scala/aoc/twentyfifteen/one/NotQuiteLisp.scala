@@ -1,6 +1,6 @@
 package aoc.twentyfifteen.one
 
-import aoc.InputContextProvider
+import aoc.*
 import cats.data.StateT
 import cats.syntax.all.*
 
@@ -20,46 +20,37 @@ object NotQuiteLisp extends InputContextProvider {
   type Index = Int
   type S     = (Floor, Index)
 
-  sealed trait Stop
-  case class Found(at: Int) extends Stop
+  type EitherIndexOrA[A] = Either[Index, A]
+  type StepState         = StateT[EitherIndexOrA, S, Unit]
 
-  type StepState[A] = StateT[[X] =>> Either[Stop, X], S, A]
-
-  def step(delta: Int): StepState[Unit] =
+  def step(delta: Int): StepState =
     StateT {
+      case (-1, idx) => Left(idx)
       case (floor, idx) =>
         val nextFloor = floor + delta
         val nextIdx   = idx + 1
-
-        if (nextFloor == -1)
-          Left(Found(nextIdx))
-        else
-          Right(((nextFloor, nextIdx), ()))
+        Right(((nextFloor, nextIdx), ()))
     }
 
   def floorStepsBasementFind(steps: Seq[Int]): Int = {
-    val program: StepState[Unit] =
-      steps.foldLeft(StateT.pure[[X] =>> Either[Stop, X], S, Unit](())) { (acc, delta) =>
-        acc >> step(delta)
+    val program: StepState =
+      steps.foldLeft(StateT.pure[EitherIndexOrA, S, Unit](())) { (acc, delta) =>
+        acc.flatMap(_ => step(delta))
       }
-
-    program.run((0, 0)) match {
-      case Left(Found(i)) => i
-      case Right(_) =>
-        throw new Exception("No basement reached")
-    }
+    program.run((0, 0)).swap.getOrElse(throw new Exception("No basement reached"))
   }
 
   def parseInput(input: String): Seq[Int] = input.map(parenToNum)
 
-  def main(args: Array[String]): Unit = {
-    val isBasementFind = args.headOption.exists(_.toBoolean)
-    println {
-      if (isBasementFind)
-        parseInput.andThen(floorStepsBasementFind)(input())
-      else
-        parseInput.andThen(floorStepsSimpleSum)(input())
+  def main(args: Array[String]): Unit =
+    time {
+      val isBasementFind = args.headOption.exists(_.toBoolean)
+      println {
+        if (isBasementFind)
+          parseInput.andThen(floorStepsBasementFind)(input())
+        else
+          parseInput.andThen(floorStepsSimpleSum)(input())
+      }
     }
-  }
 
 }
