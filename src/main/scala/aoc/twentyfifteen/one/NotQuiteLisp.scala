@@ -6,15 +6,15 @@ import cats.syntax.all.*
 
 object NotQuiteLisp extends InputContextProvider {
 
-  def parenToNum(c: Char): Int =
+  def parenToStep(c: Char): Step =
     c match {
-      case '(' => 1
-      case ')' => -1
+      case '(' => Step.Up
+      case ')' => Step.Down
       case _ =>
-        throw new Exception(s"Unexpected character to convert to number from parenthesis, `$c`.")
+        throw new Exception(s"Unexpected character to convert to step from parenthesis, `$c`.")
     }
 
-  def floorStepsSimpleSum(steps: Seq[Int]) = steps.sum
+  def floorStepsSimpleSum(steps: Seq[Step]) = steps.map(_.toInt).sum
 
   type Floor = Int
   type Index = Int
@@ -23,24 +23,24 @@ object NotQuiteLisp extends InputContextProvider {
   type EitherIndexOrA[A] = Either[Index, A]
   type StepState         = StateT[EitherIndexOrA, S, Unit]
 
-  def step(delta: Int): StepState =
+  def stepUpdate(step: Step): StepState =
     StateT {
       case (-1, idx) => Left(idx)
       case (floor, idx) =>
-        val nextFloor = floor + delta
+        val nextFloor = floor + step.toInt
         val nextIdx   = idx + 1
         Right(((nextFloor, nextIdx), ()))
     }
 
-  def floorStepsBasementFind(steps: Seq[Int]): Int = {
+  def floorStepsBasementFind(steps: Seq[Step]): Int = {
     val program: StepState =
-      steps.foldLeft(StateT.pure[EitherIndexOrA, S, Unit](())) { (acc, delta) =>
-        acc.flatMap(_ => step(delta))
+      steps.foldLeft(StateT.pure[EitherIndexOrA, S, Unit](())) { (acc, step) =>
+        acc.flatMap(_ => stepUpdate(step))
       }
     program.run((0, 0)).swap.getOrElse(throw new Exception("No basement reached"))
   }
 
-  def parseInput(input: String): Seq[Int] = input.map(parenToNum)
+  def parseInput(input: String): Seq[Step] = input.map(parenToStep)
 
   def main(args: Array[String]): Unit =
     time {
