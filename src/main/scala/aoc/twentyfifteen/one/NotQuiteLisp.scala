@@ -1,11 +1,8 @@
 package aoc.twentyfifteen.one
 
 import aoc.InputContextProvider
-import cats.Applicative.ops.toAllApplicativeOps
-import cats.Traverse
-import cats.data.State
-
-import scala.annotation.tailrec
+import cats.data.StateT
+import cats.syntax.all.*
 
 object NotQuiteLisp extends InputContextProvider {
 
@@ -19,32 +16,37 @@ object NotQuiteLisp extends InputContextProvider {
 
   def floorStepsSimpleSum(steps: Seq[Int]) = steps.sum
 
-//  def floorStepsBasementFind(steps: Seq[Int]) = {
-//    @tailrec
-//    def go(s: Seq[Int], acc: Int, i: Int): Int =
-//      if (acc == -1) i else go(s.tail, acc + s.head, i + 1)
-//    go(steps, 0, 0)
-//  }
+  type Floor = Int
+  type Index = Int
+  type S     = (Floor, Index)
 
-  type S = (Int, Int, Option[Int]) // (floor, index, foundAt)
+  sealed trait Stop
+  case class Found(at: Int) extends Stop
 
-  def step(delta: Int): State[S, Unit] =
-    State.modify {
-      case (floor, idx, found) =>
+  type StepState[A] = StateT[[X] =>> Either[Stop, X], S, A]
+
+  def step(delta: Int): StepState[Unit] =
+    StateT {
+      case (floor, idx) =>
         val nextFloor = floor + delta
         val nextIdx   = idx + 1
-        val found2 =
-          if (nextFloor == -1 && found.isEmpty) Some(nextIdx) else found
-        (nextFloor, nextIdx, found2)
+
+        if (nextFloor == -1)
+          Left(Found(nextIdx))
+        else
+          Right(((nextFloor, nextIdx), ()))
     }
 
   def floorStepsBasementFind(steps: Seq[Int]): Int = {
-    val program: State[S, Unit] = Traverse[Seq].traverse(steps)(step).void
-    val initial                 = (0, 0, None)
-    val finalState              = program.runS(initial).value
-    finalState match {
-      case (_, _, Some(foundIndex)) => foundIndex
-      case _                        => throw new Exception("No basement reached.")
+    val program: StepState[Unit] =
+      steps.foldLeft(StateT.pure[[X] =>> Either[Stop, X], S, Unit](())) { (acc, delta) =>
+        acc >> step(delta)
+      }
+
+    program.run((0, 0)) match {
+      case Left(Found(i)) => i
+      case Right(_) =>
+        throw new Exception("No basement reached")
     }
   }
 
