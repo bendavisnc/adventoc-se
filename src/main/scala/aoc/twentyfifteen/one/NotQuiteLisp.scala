@@ -2,7 +2,6 @@ package aoc.twentyfifteen.one
 
 import aoc.*
 import cats.data.StateT
-import cats.syntax.all.*
 
 object NotQuiteLisp extends InputContextProvider {
 
@@ -25,11 +24,14 @@ object NotQuiteLisp extends InputContextProvider {
 
   def stepUpdate(step: Step): StepState =
     StateT {
-      case (-1, idx) => Left(idx)
       case (floor, idx) =>
         val nextFloor = floor + step.toInt
         val nextIdx   = idx + 1
-        Right(((nextFloor, nextIdx), ()))
+
+        if (nextFloor == -1)
+          Left(nextIdx)
+        else
+          Right(((nextFloor, nextIdx), ()))
     }
 
   def floorStepsBasementFind(steps: Seq[Step]): Int = {
@@ -52,5 +54,4 @@ object NotQuiteLisp extends InputContextProvider {
           parseInput.andThen(floorStepsSimpleSum)(input())
       }
     }
-
 }
