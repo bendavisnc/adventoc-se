@@ -6,5 +6,9 @@ lazy val root = (project in file("."))
   .settings(
     name := "adventofcodese",
     libraryDependencies += "org.typelevel" %% "cats-effect" % "3.6.3",
-    libraryDependencies += "org.scalatest" %% "scalatest"   % "3.2.18" % Test
+    libraryDependencies += "org.scalatest" %% "scalatest"   % "3.2.18" % Test,
+    Compile / scalacOptions ++= Seq(
+      "-explain",
+      "-explain-types"
+    )
   )
