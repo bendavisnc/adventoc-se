@@ -3,6 +3,8 @@ package aoc.twentytwentyfive.four
 import aoc.InputContextProvider
 import aoc.*
 
+import scala.annotation.tailrec
+
 object PrintingDepartment extends InputContextProvider {
 
   type Grid = Seq[Seq[Char]]
@@ -10,6 +12,8 @@ object PrintingDepartment extends InputContextProvider {
   type Coord = (Int, Int)
 
   val PaperRoll = '@'
+
+  val PaperRollAbsent = '.'
 
   val AdjacencyLimit = 3
 
@@ -60,13 +64,45 @@ object PrintingDepartment extends InputContextProvider {
     occupied.count(c => n >= counts.get(c.x).flatMap(xMap => xMap.get(c.y)).getOrElse(0))
   }
 
+  def gridNext(grid: Grid, counts: AdjacencyCounts, n: Int): Grid =
+    grid.zipWithIndex.map { (row, y) =>
+      row.zipWithIndex.map { (c, x) =>
+        if (!isOccupied(grid)(x, y))
+          PaperRollAbsent
+        else if (n >= counts.get(x).flatMap(xMap => xMap.get(y)).getOrElse(0))
+          PaperRollAbsent
+        else
+          grid(y)(x)
+      }
+    }
+
+  def countsLessThanContinuous(grid: Grid, n: Int): Int = {
+    @tailrec
+    def go(g: Grid, acc: Int, lastCount: Option[Int]): Int =
+      if (lastCount.exists(_ < 1))
+        acc + lastCount.get
+      else {
+        val counts  = adjacencyCounts(g)
+        val count   = countsLessThanSummed(g, counts, n)
+        val accNext = acc + lastCount.getOrElse(0)
+        val gNext   = gridNext(g, counts, n)
+        go(gNext, accNext, Option(count))
+      }
+    go(grid, 0, None)
+  }
+
   def main(args: Array[String]): Unit =
     time {
+      val isContinuousRemoval = args.headOption.exists(_.toBoolean)
+      val grid                = parseInput(input())
       println {
-        val grid   = parseInput(input())
-        val counts = adjacencyCounts(grid)
-        val sum    = countsLessThanSummed(grid, counts, AdjacencyLimit)
-        sum
+        if (isContinuousRemoval)
+          countsLessThanContinuous(grid, AdjacencyLimit)
+        else {
+          val counts = adjacencyCounts(grid)
+          val sum    = countsLessThanSummed(grid, counts, AdjacencyLimit)
+          sum
+        }
       }
     }
 }
