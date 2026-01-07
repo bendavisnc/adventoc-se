@@ -1,7 +1,6 @@
 package aoc.twentytwentyfive.four
 
 import aoc.*
-import scala.annotation.tailrec
 
 object PrintingDepartment extends InputContextProvider {
 
@@ -49,21 +48,10 @@ object PrintingDepartment extends InputContextProvider {
   def adjacencyCounts(grid: Grid): AdjacencyCounts = {
     val bounds = size(grid)
 
-    val occupied =
-      for {
-        c <- allCoords(bounds)
-        if isOccupied(grid, c)
-      } yield c
-
-    val adjacentCoords =
-      for {
-        c <- occupied
-        n <- adjacencies(c, bounds)
-      } yield n
-
-    adjacentCoords.foldLeft(Map.empty[Coord, Int]) { (acc, c) =>
-      acc.updated(c, acc.getOrElse(c, 0) + 1)
-    }
+    (for {
+      c <- allCoords(bounds) if isOccupied(grid, c)
+      n <- adjacencies(c, bounds)
+    } yield n).groupBy(identity).view.mapValues(_.size).toMap
   }
 
   def countsLessThanSummed(
@@ -94,18 +82,19 @@ object PrintingDepartment extends InputContextProvider {
     }
 
   def countsLessThanContinuous(grid: Grid, n: Int): Int = {
-    @tailrec
-    def loop(g: Grid, acc: Int): Int = {
-      val counts  = adjacencyCounts(g)
-      val removed = countsLessThanSummed(g, counts, n)
-
-      if (removed == 0)
-        acc
-      else
-        loop(gridNext(g, counts, n), acc + removed)
-    }
-
-    loop(grid, 0)
+    type S = (Grid, Option[Int], Int)
+    val seed: S = (grid, None, 0)
+    LazyList
+      .iterate(seed) {
+        case (grid, _, acc) =>
+          val counts  = adjacencyCounts(grid)
+          val removed = countsLessThanSummed(grid, counts, n)
+          (gridNext(grid, counts, n), Option(removed), acc + removed)
+      }
+      .collectFirst {
+        case (_, Some(0), acc) => acc
+      }
+      .getOrElse(throw new Exception("Unable to iterate to zero counts."))
   }
 
   def main(args: Array[String]): Unit =

@@ -9,14 +9,20 @@ class PrintingDepartmentTest extends AnyFunSuite {
     assert(Seq((0, 1), (1, 0), (1, 1)) == adjacencies((0, 0), (10, 10)))
   }
 
-  test("adjacencies are incremented correctly") {
-    assert(
-      Map(0 -> Map(1 -> 1), 1 -> Map(0 -> 1, 1 -> 1)) == incrementAdjacents(
-        Map.empty,
-        (0, 0),
-        (10, 10)
-      )
-    )
+  test("counts are added correctly") {
+    val grid = parseInput("""..@@.@@@@.
+                             |@@@.@.@.@@
+                             |@@@@@.@.@@
+                             |@.@@@@..@.
+                             |@@.@@@@.@@
+                             |.@@@@@@@.@
+                             |.@.@.@.@@@
+                             |@.@@@.@@@@
+                             |.@@@@@@@@.
+                             |@.@.@@@.@.""".stripMargin)
+
+    val counts = adjacencyCounts(grid)
+    assert(13 == countsLessThanSummed(grid, counts, AdjacencyLimit))
   }
 
 }
