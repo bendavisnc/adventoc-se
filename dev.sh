@@ -1,5 +1,6 @@
 #sbt "~runMain aoc.twentytwentyfive.one.SecretEntrance true"
 #sbt "~runMain aoc.twentyfifteen.one.NotQuiteLisp true"
 #sbt "~runMain aoc.twentytwentyfive.four.PrintingDepartment true"
-sbt "~runMain aoc.twentytwentyfive.two.GiftShop true"
+# sbt "~runMain aoc.twentytwentyfive.two.GiftShop true"
+sbt "~runMain aoc.twentytwentyfive.five.Cafeteria"
 #sbt "~runMain aoc.twentytwentyfive.two.GiftShop"
