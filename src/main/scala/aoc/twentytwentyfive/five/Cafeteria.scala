@@ -4,26 +4,26 @@ import aoc.*
 
 object Cafeteria extends InputContextProvider {
 
-  type Id = Int
-  type Range = (Int, Int)
+  type Id = Long
+  type Range = (Long, Long)
 
   def parseInput(input: String): (Seq[Range], Seq[Id]) =
     val (rangesStr, idsStr) = input match {
       case s"${ranges}\n\n${ids}" => (ranges, ids)
     }
     val ranges = rangesStr.split("\n").map {
-      case s"${start}-${end}" => (start.toInt, end.toInt)
+      case s"${start}-${end}" => (start.toLong, end.toLong)
     }
-    val ids = idsStr.split("\n").map(_.toInt)
+    val ids = idsStr.split("\n").map(_.toLong)
     (ranges, ids)
 
-  def isInRange(start: Int, end: Int)(i: Int): Boolean = {
+  def isInRange(start: Long, end: Long)(i: Long): Boolean = {
      start <= i && end >= i
   }
 
   def freshIdsCount(ranges: Seq[Range], ids: Seq[Id]) = 
-    val rangePredicates: Seq[Int => Boolean] = ranges.map(isInRange.tupled)
-    val rangeUberPredicate: Int => Boolean = (i) => rangePredicates.foldRight(false)((p, acc) => {
+    val rangePredicates: Seq[Long => Boolean] = ranges.map(isInRange.tupled)
+    val rangeUberPredicate: Long => Boolean = (i) => rangePredicates.foldRight(false)((p, acc) => {
       p(i) || acc
     })
     ids.filter(rangeUberPredicate).size
