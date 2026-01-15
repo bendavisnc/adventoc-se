@@ -38,17 +38,16 @@ object Cafeteria extends InputContextProvider {
         case (acc, e) => e :: acc
       }
       .reverse
-   
-  def freshIdsRangeSum(ranges: Seq[Range]): Long = 
-    rangesNoIntersections(ranges).flatMap {
-      case (start, end) => Seq((end - start), 1)
-    }
-    .sum
+
+  def freshIdsRangeSum(ranges: Seq[Range]): Long =
+    rangesNoIntersections(ranges).flatMap { case (start, end) =>
+      Seq(end - start, 1)
+    }.sum
 
   def main(args: Array[String]): Unit =
     time {
       val allIds = args.headOption.exists(_.toBoolean)
       val (ranges, ids) = parseInput(input())
-      println(if (allIds) freshIdsRangeSum(ranges) else freshIdsCount(ranges, ids))
+      println(if allIds then freshIdsRangeSum(ranges) else freshIdsCount(ranges, ids))
     }
 }
