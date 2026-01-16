@@ -3,5 +3,7 @@
 #sbt "~runMain aoc.twentytwentyfive.four.PrintingDepartment true"
 # sbt "~runMain aoc.twentytwentyfive.two.GiftShop true"
 # sbt "~runMain aoc.twentytwentyfive.five.Cafeteria true"
-sbt "~runMain aoc.twentytwentyfive.five.Cafeteria"
+# sbt "~runMain aoc.twentytwentyfive.five.Cafeteria"
+# sbt "~runMain aoc.twentytwentyfive.six.TrashCompactor"
+sbt "~runMain aoc.twentytwentyfive.six.TrashCompactor true"
 #sbt "~runMain aoc.twentytwentyfive.two.GiftShop"
