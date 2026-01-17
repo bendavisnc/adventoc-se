@@ -1,8 +1,6 @@
 package aoc.twentytwentyfive.six
 
 import aoc.*
-import pprint.pprintln
-import scala.util.Try
 
 object TrashCompactor extends InputContextProvider {
 
@@ -33,22 +31,21 @@ object TrashCompactor extends InputContextProvider {
     }
 
   def columnToOperator(column: Seq[String]): Option[Operator] =
-    column.headOption.map(_.trim).filter(_.nonEmpty).flatMap(s => Try(stringToOperator(s)).toOption)
+    column.headOption.map(_.trim).filter(_.nonEmpty).map(stringToOperator)
 
   def columnToOperand(column: Seq[String]): Option[Long] =
-    column.mkString.trim() match {
-      case s if s.nonEmpty => s.toLongOption
-      case _               => None
-    }
+    Option(column).map(_.mkString.trim).filter(_.nonEmpty).map(_.toLong)
 
   def processMathStep(acc: ProcessStep, column: Seq[String]): ProcessStep =
-    (acc, columnToOperator(column), columnToOperand(column.reverse)): @unchecked match {
-      case (ProcessStep(Some(op), operandsAcc, resultsAcc), _, _) =>
+    lazy val operatorOpt = columnToOperator(column)
+    lazy val operandOpt = columnToOperand(column.reverse)
+    (acc: @unchecked) match {
+      case ProcessStep(Some(op), operandsAcc, resultsAcc) =>
         ProcessStep().copy(results = resultsAcc.prepended(operandsAcc.reduce(op)))
-      case (_, Some(op: Operator), _) =>
-        acc.copy(operator = Some(op), operands = acc.operands.prependedAll(columnToOperand(column.tail.reverse)))
-      case (_, _, Some(operand)) =>
-        acc.copy(operands = acc.operands.prepended(operand))
+      case _ if operatorOpt.isDefined =>
+        acc.copy(operator = operatorOpt, operands = acc.operands.prependedAll(columnToOperand(column.tail.reverse)))
+      case  _ if operandOpt.isDefined =>
+        acc.copy(operands = acc.operands.prependedAll(operandOpt))
     }
 
   def processMathOpsRightToLeft(grid: Grid): Seq[Long] =
