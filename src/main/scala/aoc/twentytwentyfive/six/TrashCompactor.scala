@@ -2,7 +2,6 @@ package aoc.twentytwentyfive.six
 
 import aoc.*
 import pprint.pprintln
-import aoc.twentytwentyfive.six.TrashCompactor.ProcessStepKey.*
 import scala.util.Try
 
 object TrashCompactor extends InputContextProvider {
@@ -11,10 +10,7 @@ object TrashCompactor extends InputContextProvider {
 
   type Operator = (Long, Long) => Long
 
-  enum ProcessStepKey:
-    case Operator, Operands, Results
-
-  type ProcessStep = Map[ProcessStepKey, IterableOnce[_]]
+  case class ProcessStep(operator: Option[Operator] = None, operands: List[Long] = Nil, results: List[Long] = Nil)
 
   def parseInput(input: String): Grid =
     input.linesIterator.map(row => row.split("\\s+").filter(!_.isEmpty()).toList).toList
@@ -46,36 +42,22 @@ object TrashCompactor extends InputContextProvider {
     }
 
   def processMathStep(acc: ProcessStep, column: Seq[String]): ProcessStep =
-    (acc(Operator), acc(Operands), acc(Results), columnToOperator(column), columnToOperand(column.reverse)) match {
-      case (Some(op: Operator), operands: List[Long], results: List[Long], _, _) =>
-        Map(Operands -> List.empty, Operator -> None)
-          .updated(Results,
-                   results
-                     .prepended(
-                       operands.reduce(op)
-                     )
-          )
-      case (_, _, _, Some(op: Operator), _) =>
-        acc
-          .updated(Operator, Some(op))
-          .updatedWith(Operands) { case Some(operands: List[Long]) =>
-            Some(operands.concat(columnToOperand(column.tail.reverse)))
-          }
-      case (_, _, _, _, Some(operand)) =>
-        acc.updatedWith(Operands) { case Some(operands: List[Long]) =>
-          Some(operands.prepended(operand))
-        }
+    (acc, columnToOperator(column), columnToOperand(column.reverse)) match {
+      case (ProcessStep(Some(op), operandsAcc, resultsAcc), _, _) =>
+        ProcessStep().copy(results = resultsAcc.prepended(operandsAcc.reduce(op)))
+      case (_, Some(op: Operator), _) =>
+        acc.copy(operator = Some(op), operands = acc.operands.prependedAll(columnToOperand(column.tail.reverse)))
+      case (_, _, Some(operand)) =>
+        acc.copy(operands = acc.operands.prepended(operand))
     }
 
   def processMathOpsRightToLeft(grid: Grid): Seq[Long] =
-    val initialState: ProcessStep = Map(Operands -> List.empty, Operator -> None, Results -> List.empty)
+    val initialState: ProcessStep = ProcessStep()
     val columns: Seq[Seq[String]] = grid.map(_.reverse).reverse.appended(Seq.empty)
-    val Some(results: Seq[Long]) = columns.foldLeft(initialState)(processMathStep).get(Results)
-    results
+    columns.foldLeft(initialState)(processMathStep).results
 
   def main(args: Array[String]): Unit =
     time {
-
       val rightToLeft = args.headOption.exists(_.toBoolean)
       val results = if rightToLeft then {
         processMathOpsRightToLeft(gridRowsColumnsSwitch(parseInputKeepWhiteSpace(input())))
