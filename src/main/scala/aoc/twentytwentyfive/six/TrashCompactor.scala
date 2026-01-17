@@ -42,7 +42,7 @@ object TrashCompactor extends InputContextProvider {
     }
 
   def processMathStep(acc: ProcessStep, column: Seq[String]): ProcessStep =
-    (acc, columnToOperator(column), columnToOperand(column.reverse)) match {
+    (acc, columnToOperator(column), columnToOperand(column.reverse)): @unchecked match {
       case (ProcessStep(Some(op), operandsAcc, resultsAcc), _, _) =>
         ProcessStep().copy(results = resultsAcc.prepended(operandsAcc.reduce(op)))
       case (_, Some(op: Operator), _) =>
