@@ -3,6 +3,7 @@ package aoc.twentytwentyfive.six
 import aoc.*
 import pprint.pprintln
 import aoc.twentytwentyfive.six.TrashCompactor.ProcessStepKey.*
+import scala.util.Try
 
 object TrashCompactor extends InputContextProvider {
 
@@ -22,15 +23,7 @@ object TrashCompactor extends InputContextProvider {
     input.linesIterator.map(row => row.toList.map(_.toString)).toList
 
   def gridRowsColumnsSwitch(grid: Grid): Grid =
-    grid.head.indices
-      .map(rowIndex => {
-        grid.indices
-          .map(columnIndex => {
-            grid(columnIndex)(rowIndex)
-          })
-          .toList
-      })
-      .toList
+    grid.transpose
 
   def processMathOps(grid: Grid): Seq[Long] =
     grid.map(_.reverse).map { case op :: operands =>
@@ -41,11 +34,10 @@ object TrashCompactor extends InputContextProvider {
     s match {
       case "+" => _ + _
       case "*" => _ * _
-      case _   => null
     }
 
   def columnToOperator(column: Seq[String]): Option[Operator] =
-    column.headOption.map(_.trim).filter(_.nonEmpty).flatMap(s => Option(stringToOperator(s)))
+    column.headOption.map(_.trim).filter(_.nonEmpty).flatMap(s => Try(stringToOperator(s)).toOption)
 
   def columnToOperand(column: Seq[String]): Option[Long] =
     column.mkString.trim() match {
