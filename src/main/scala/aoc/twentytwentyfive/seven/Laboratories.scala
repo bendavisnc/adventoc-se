@@ -14,6 +14,8 @@ object Laboratories extends InputContextProvider {
 
   type Coord = (Int, Int)
 
+  type BranchingCountsPerColumn = Map[Int, Long]
+
   def parseInput(input: String): Grid =
     input.linesIterator.toList
 
@@ -51,8 +53,39 @@ object Laboratories extends InputContextProvider {
     val bounds: Coord = (grid(0).size, grid.size)
     allCoords(bounds).foldLeft(grid)(beamInsertStep)
 
+  def gridBranchingPerColumnStep(acc: BranchingCountsPerColumn, row: String): BranchingCountsPerColumn =
+    if acc.isEmpty then {
+      Map(row.indexOf(Start) -> 1)
+    } else {
+      acc.keys.foldLeft(Map.empty)((s: BranchingCountsPerColumn, i: Int) => {
+        if row.charAt(i) == Splinter then {
+          s.updatedWith(i - 1) {
+            case None    => Some(acc(i))
+            case Some(n) => Some(acc(i) + n)
+          }.updatedWith(i + 1) {
+            case None    => Some(acc(i))
+            case Some(n) => Some(acc(i) + n)
+          }
+        } else {
+          s.updatedWith(i) {
+            case None    => Some(acc(i))
+            case Some(n) => Some(acc(i) + n)
+          }
+        }
+      })
+    }
+
+  def gridBranchingPerColumn(grid: Grid): BranchingCountsPerColumn =
+    grid.foldLeft(Map.empty)(gridBranchingPerColumnStep)
+
   def main(args: Array[String]): Unit =
     time {
-      pprintln(beamSplittersCount(insertBeams(parseInput(input()))))
+      val quantum = args.headOption.exists(_.toBoolean)
+      val result = if quantum then {
+        gridBranchingPerColumn(parseInput(input())).values.sum
+      } else {
+        beamSplittersCount(insertBeams(parseInput(input())))
+      }
+      println(result)
     }
 }
