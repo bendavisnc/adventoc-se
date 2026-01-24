@@ -1,0 +1,60 @@
+package aoc.twentytwentyfive.seven
+
+import aoc.*
+import pprint.pprintln
+
+object Laboratories extends InputContextProvider {
+
+  val Start: Char = 'S'
+  val Beam: Char = '|'
+  val Splinter: Char = '^'
+  val Vacancy: Char = '.'
+
+  type Grid = Seq[String]
+
+  type Coord = (Int, Int)
+
+
+  def parseInput(input: String): Grid =
+    input.linesIterator.toList
+
+  def allCoords(bounds: Coord): IndexedSeq[Coord] =
+    for {
+      y <- 0 until bounds._2
+      x <- 0 until bounds._1
+    } yield (x, y)
+
+  def beamInsertStep(grid: Grid, coord: Coord): Grid =
+    val (x, y) = coord
+    lazy val here = grid.lift(y).flatMap(_.lift(x))
+    lazy val top = grid.lift(y - 1).flatMap(_.lift(x))
+    lazy val left = grid.lift(y).flatMap(_.lift(x - 1))
+    lazy val right = grid.lift(y).flatMap(_.lift(x + 1))
+    val shouldInsert = (here, top, left, right) match {
+      case (Some(Vacancy), Some(Start | Beam), _, _) => true
+      case (_, _, Some(Splinter), _) => true
+      case (_, _, _, Some(Splinter)) => true
+      case _ => false
+    }
+    if (shouldInsert) {
+      grid.updated(y, grid(y).updated(x, Beam))
+    } else {
+      grid
+    }
+
+  def beamSplittersCount(grid: Grid): Long = 
+    Range(1, grid.size).flatMap(i => {
+      grid(i - 1).zip(grid(i)).collect({
+        case (Beam, Splinter) => 1
+      })
+    }).sum
+
+  def insertBeams(grid: Grid): Grid =
+    val bounds: Coord = (grid(0).size, grid.size)
+    allCoords(bounds).foldLeft(grid)(beamInsertStep)
+
+  def main(args: Array[String]): Unit =
+    time {
+      pprintln(beamSplittersCount(insertBeams(parseInput(input()))))
+    }
+}
