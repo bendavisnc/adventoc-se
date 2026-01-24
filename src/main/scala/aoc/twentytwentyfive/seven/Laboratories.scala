@@ -54,29 +54,16 @@ object Laboratories extends InputContextProvider {
     allCoords(bounds).foldLeft(grid)(beamInsertStep)
 
   def gridBranchingPerColumnStep(acc: BranchingCountsPerColumn, row: String): BranchingCountsPerColumn =
-    if acc.isEmpty then {
-      Map(row.indexOf(Start) -> 1)
-    } else {
-      acc.keys.foldLeft(Map.empty)((s: BranchingCountsPerColumn, i: Int) => {
-        if row.charAt(i) == Splinter then {
-          s.updatedWith(i - 1) {
-            case None    => Some(acc(i))
-            case Some(n) => Some(acc(i) + n)
-          }.updatedWith(i + 1) {
-            case None    => Some(acc(i))
-            case Some(n) => Some(acc(i) + n)
-          }
-        } else {
-          s.updatedWith(i) {
-            case None    => Some(acc(i))
-            case Some(n) => Some(acc(i) + n)
-          }
-        }
-      })
-    }
+    acc.toSeq
+      .flatMap { case (i, n) =>
+        if row.charAt(i) == Splinter then Seq(i - 1 -> n, i + 1 -> n)
+        else Seq(i -> n)
+      }
+      .groupMapReduce(_._1)(_._2)(_ + _)
 
   def gridBranchingPerColumn(grid: Grid): BranchingCountsPerColumn =
-    grid.foldLeft(Map.empty)(gridBranchingPerColumnStep)
+    val s: BranchingCountsPerColumn = Map(grid.head.indexOf(Start) -> 1)
+    grid.tail.foldLeft(s)(gridBranchingPerColumnStep)
 
   def main(args: Array[String]): Unit =
     time {
