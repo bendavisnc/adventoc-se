@@ -14,7 +14,6 @@ object Laboratories extends InputContextProvider {
 
   type Coord = (Int, Int)
 
-
   def parseInput(input: String): Grid =
     input.linesIterator.toList
 
@@ -32,22 +31,21 @@ object Laboratories extends InputContextProvider {
     lazy val right = grid.lift(y).flatMap(_.lift(x + 1))
     val shouldInsert = (here, top, left, right) match {
       case (Some(Vacancy), Some(Start | Beam), _, _) => true
-      case (_, _, Some(Splinter), _) => true
-      case (_, _, _, Some(Splinter)) => true
-      case _ => false
+      case (_, _, Some(Splinter), _)                 => true
+      case (_, _, _, Some(Splinter))                 => true
+      case _                                         => false
     }
-    if (shouldInsert) {
+    if shouldInsert then {
       grid.updated(y, grid(y).updated(x, Beam))
     } else {
       grid
     }
 
-  def beamSplittersCount(grid: Grid): Long = 
-    Range(1, grid.size).flatMap(i => {
-      grid(i - 1).zip(grid(i)).collect({
-        case (Beam, Splinter) => 1
-      })
-    }).sum
+  def beamSplittersCount(grid: Grid): Int =
+    (for {
+      i <- 1 until grid.size
+      case (Beam, Splinter) <- grid(i - 1).zip(grid(i))
+    } yield ()).size
 
   def insertBeams(grid: Grid): Grid =
     val bounds: Coord = (grid(0).size, grid.size)
