@@ -6,5 +6,6 @@
 # sbt "~runMain aoc.twentytwentyfive.five.Cafeteria"
 # sbt "~runMain aoc.twentytwentyfive.six.TrashCompactor"
 # sbt "~runMain aoc.twentytwentyfive.six.TrashCompactor true"
-sbt "~runMain aoc.twentytwentyfive.seven.Laboratories"
+# sbt "~runMain aoc.twentytwentyfive.seven.Laboratories true"
+sbt "~runMain aoc.twentytwentyfive.eight.Playground"
 #sbt "~runMain aoc.twentytwentyfive.two.GiftShop"

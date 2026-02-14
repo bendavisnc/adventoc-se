@@ -2,4 +2,5 @@
 #sbt "~testOnly aoc.twentytwentyfive.four.PrintingDepartmentTest"
 # sbt "~testOnly aoc.twentytwentyfive.five.*"
 # sbt "~testOnly aoc.twentytwentyfive.six.*"
-sbt "~testOnly aoc.twentytwentyfive.seven.*"
+# sbt "~testOnly aoc.twentytwentyfive.seven.*"
+sbt "~testOnly aoc.twentytwentyfive.eight.*"
