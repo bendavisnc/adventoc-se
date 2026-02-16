@@ -8,9 +8,17 @@ import scala.annotation.tailrec
 
 object Playground extends InputContextProvider {
 
-  type CoordIndexPair = (Int, Int)
+  type JunctionBoxIndex = Int
+  type CoordIndexPair = (JunctionBoxIndex, JunctionBoxIndex)
   type Coord3D = (Long, Long, Long)
   type Distance = Double
+  type JunctionBoxes = HashSet[JunctionBoxIndex]
+
+  sealed trait ConnectResult[A] {
+    def connections: A
+  }
+
+  case class ConnectionsUntilLimit(connections: Seq[JunctionBoxes]) extends ConnectResult[Seq[JunctionBoxes]]
 
   def parseInput(input: String): Vector[Coord3D] =
     input.linesIterator.toSeq.map { case s"${a},${b},${c}" =>
@@ -35,7 +43,7 @@ object Playground extends InputContextProvider {
       d = distance(coords(i), coords(j))
     } yield ((i, j), d)).sortBy(_._2)
 
-  def connect(coords: Vector[Coord3D], connectionCount: Int): Seq[HashSet[Int]] = {
+  def connect(coords: Vector[Coord3D], connectionCount: Int): ConnectResult[_] = {
     val coordCount = coords.size
     val coordCombos = allCoordCombos(coordCount)
     val coordDistancez = coordDistances(coords, coordCombos)
@@ -45,12 +53,12 @@ object Playground extends InputContextProvider {
              connectionGroups: Vector[HashSet[Int] | Null],
              connectionGroupsCount: Int,
              maxConnectionGroupSize: Int
-    ): Seq[HashSet[Int]] = {
+    ): ConnectResult[_] = {
       // pprintln((i, connections, connectionGroups, connectionGroupsCount, maxConnectionGroupSize))
       // println((i, connectionGroups, connectionGroupsCount, maxConnectionGroupSize))
       // println()
       if i == connectionCount then {
-        connectionGroups.filterNot(_ == null)
+        ConnectionsUntilLimit(connections = connectionGroups.filterNot(_ == null))
       } else {
         val ((a, b), _) = coordDistancez(i)
         val aGroupOpt = Option(a).flatMap(
@@ -161,7 +169,9 @@ object Playground extends InputContextProvider {
 
   def main(args: Array[String]): Unit =
     time {
-      val top3 = connect(coords = parseInput(input()), connectionCount = 10).sortBy(_.size * -1).take(3)
+      val ConnectionsUntilLimit(connections) = connect(coords = parseInput(input()), connectionCount = 10)
+
+      val top3 = connections.sortBy(_.size * -1).take(3)
       val product = top3.map(_.size).foldLeft(1)(_ * _)
       println(product)
     }

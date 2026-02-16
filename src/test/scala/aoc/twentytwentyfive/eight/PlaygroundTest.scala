@@ -48,7 +48,7 @@ class PlaygroundTest extends AnyFunSuite {
             (425, 690, 689)
           ),
           connectionCount = 10
-        )
+        ).connections
     )
   }
 
