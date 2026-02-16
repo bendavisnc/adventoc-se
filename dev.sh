@@ -7,5 +7,6 @@
 # sbt "~runMain aoc.twentytwentyfive.six.TrashCompactor"
 # sbt "~runMain aoc.twentytwentyfive.six.TrashCompactor true"
 # sbt "~runMain aoc.twentytwentyfive.seven.Laboratories true"
-sbt "~runMain aoc.twentytwentyfive.eight.Playground"
+# sbt "~runMain aoc.twentytwentyfive.eight.Playground"
+sbt "~runMain aoc.twentytwentyfive.eight.Playground --connect-all"
 #sbt "~runMain aoc.twentytwentyfive.two.GiftShop"

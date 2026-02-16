@@ -14,11 +14,14 @@ object Playground extends InputContextProvider {
   type Distance = Double
   type JunctionBoxes = HashSet[JunctionBoxIndex]
 
-  sealed trait ConnectResult[A] {
-    def connections: A
+  sealed trait ConnectResult {
+    def connections: Seq[JunctionBoxes] = ???
+    def lastConnection: (Coord3D, Coord3D) = ???
   }
 
-  case class ConnectionsUntilLimit(connections: Seq[JunctionBoxes]) extends ConnectResult[Seq[JunctionBoxes]]
+  case class ConnectionsUntilI(override val connections: Seq[JunctionBoxes]) extends ConnectResult
+
+  case class ConnectionsUntilSize(override val lastConnection: (Coord3D, Coord3D)) extends ConnectResult
 
   def parseInput(input: String): Vector[Coord3D] =
     input.linesIterator.toSeq.map { case s"${a},${b},${c}" =>
@@ -43,7 +46,7 @@ object Playground extends InputContextProvider {
       d = distance(coords(i), coords(j))
     } yield ((i, j), d)).sortBy(_._2)
 
-  def connect(coords: Vector[Coord3D], connectionCount: Int): ConnectResult[_] = {
+  def connect(coords: Vector[Coord3D], connectionCount: Option[Int] = None): ConnectResult = {
     val coordCount = coords.size
     val coordCombos = allCoordCombos(coordCount)
     val coordDistancez = coordDistances(coords, coordCombos)
@@ -53,20 +56,16 @@ object Playground extends InputContextProvider {
              connectionGroups: Vector[HashSet[Int] | Null],
              connectionGroupsCount: Int,
              maxConnectionGroupSize: Int
-    ): ConnectResult[_] = {
-      // pprintln((i, connections, connectionGroups, connectionGroupsCount, maxConnectionGroupSize))
-      // println((i, connectionGroups, connectionGroupsCount, maxConnectionGroupSize))
-      // println()
-      if i == connectionCount then {
-        ConnectionsUntilLimit(connections = connectionGroups.filterNot(_ == null))
+    ): ConnectResult = {
+      if connectionCount.contains(i) then {
+        ConnectionsUntilI(connections = connectionGroups.filterNot(_ == null))
+      } else if coordCount == maxConnectionGroupSize then {
+        val ((coordIndexA, coordIndexB), _) = coordDistancez(i - 1)
+        ConnectionsUntilSize(lastConnection = (coords(coordIndexA), coords(coordIndexB)))
       } else {
         val ((a, b), _) = coordDistancez(i)
-        val aGroupOpt = Option(a).flatMap(
-          connections.get(_).flatMap(i => if connectionGroups.isDefinedAt(i) then Option(connectionGroups(i)) else None)
-        )
-        val bGroupOpt = Option(b).flatMap(
-          connections.get(_).flatMap(i => if connectionGroups.isDefinedAt(i) then Option(connectionGroups(i)) else None)
-        )
+        val aGroupOpt = Option(a).flatMap(connections.get(_).flatMap(i => Option(connectionGroups(i))))
+        val bGroupOpt = Option(b).flatMap(connections.get(_).flatMap(i => Option(connectionGroups(i))))
 
         assert(aGroupOpt != Some(null))
         assert(bGroupOpt != Some(null))
@@ -121,10 +120,6 @@ object Playground extends InputContextProvider {
           case (Some(aGroup), Some(bGroup)) if aGroup != bGroup => {
             val connectionGroupIndex = connections(a)
             val bGroupp = connectionGroups(connections(b))
-            // assert(bGroupp.contains(b))
-//            if (!bGroupp.contains(b)) {
-//              throw new Exception((bGroupp, b).toString())
-//            }
             val connectionsUpdated = bGroupp.foldLeft(connections) { case (acc, k) =>
               acc.+((k, connectionGroupIndex))
             }
@@ -169,11 +164,27 @@ object Playground extends InputContextProvider {
 
   def main(args: Array[String]): Unit =
     time {
-      val ConnectionsUntilLimit(connections) = connect(coords = parseInput(input()), connectionCount = 10)
+      args.headOption match {
+        case Some(s"--connection-count=${c}") => Option(c.toInt)
+        case Some("--connect-all")            => None
+        case Some(unrecognizedCliParam) => throw new Exception(s"Unrecognized cli param, `${unrecognizedCliParam}`.")
+        case None                       => Option(10)
+      } match {
+        case Some(connectionCount) => {
+          val ConnectionsUntilI(connections) =
+            connect(coords = parseInput(input()), connectionCount = Option(connectionCount)): @unchecked
+          val top3 = connections.sortBy(_.size * -1).take(3)
+          val product = top3.map(_.size).foldLeft(1)(_ * _)
+          println(product)
+        }
 
-      val top3 = connections.sortBy(_.size * -1).take(3)
-      val product = top3.map(_.size).foldLeft(1)(_ * _)
-      println(product)
+        case None => {
+          val ConnectionsUntilSize(((x1, _, _), (x2, _, _))) = connect(coords = parseInput(input())): @unchecked
+          val product = x1 * x2
+          println(product)
+        }
+      }
+
     }
 
 }
