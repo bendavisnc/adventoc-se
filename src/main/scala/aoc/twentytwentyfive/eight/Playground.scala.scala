@@ -87,9 +87,7 @@ object Playground extends InputContextProvider {
           case (None, Some(bGroup)) => {
             val connectionGroupIndex = connections(b)
             val connectionGroupsUpdated =
-              connectionGroups.updated(connectionGroupIndex,
-                                       Option(connectionGroups(connectionGroupIndex)).getOrElse(HashSet.empty).+(a)
-              )
+              connectionGroups.updated(connectionGroupIndex, bGroup.+(a))
             loop(
               i = i + 1,
               connections = connections.+((a, connectionGroupIndex)),
@@ -103,9 +101,7 @@ object Playground extends InputContextProvider {
           case (Some(aGroup), None) => {
             val connectionGroupIndex = connections(a)
             val connectionGroupsUpdated =
-              connectionGroups.updated(connectionGroupIndex,
-                                       Option(connectionGroups(connectionGroupIndex)).getOrElse(HashSet.empty).+(b)
-              )
+              connectionGroups.updated(connectionGroupIndex, aGroup.+(b))
             loop(
               i = i + 1,
               connections = connections.+((b, connectionGroupIndex)),
@@ -119,15 +115,12 @@ object Playground extends InputContextProvider {
           // a and b exist in different groups, merge b into a
           case (Some(aGroup), Some(bGroup)) if aGroup != bGroup => {
             val connectionGroupIndex = connections(a)
-            val bGroupp = connectionGroups(connections(b))
-            val connectionsUpdated = bGroupp.foldLeft(connections) { case (acc, k) =>
+            val connectionsUpdated = bGroup.foldLeft(connections) { case (acc, k) =>
               acc.+((k, connectionGroupIndex))
             }
             val connectionGroupsUpdated =
               connectionGroups
-                .updated(connectionGroupIndex,
-                         Option(connectionGroups(connectionGroupIndex)).getOrElse(HashSet.empty).union(bGroupp)
-                )
+                .updated(connectionGroupIndex, aGroup.union(bGroup))
                 .updated(connections(b), null)
             loop(
               i = i + 1,
@@ -184,7 +177,5 @@ object Playground extends InputContextProvider {
           println(product)
         }
       }
-
     }
-
 }
