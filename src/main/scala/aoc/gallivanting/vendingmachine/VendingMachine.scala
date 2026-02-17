@@ -36,16 +36,14 @@ object VendingMachine {
     if locked(m) then m else lock.andThen(removeCandy)(m)
 
   def simulate(inputs: Seq[Input]): State[Machine, MachineContents] = {
-    val updateFn: Input => Machine => Machine = { (input: Input) => (m: Machine) =>
-      input match {
-        case Coin => acceptCoin(m)
-        case Turn => acceptTurn(m)
-      }
-    }
+    def step(input: Input, machine: Machine): Machine = 
+      input match 
+        case Coin => acceptCoin(machine)
+        case Turn => acceptTurn(machine)
 
     type StateMachine[X] = State[Machine, X]
 
-    (Traverse[Seq].traverse(inputs)((i: Input) => State.modify(updateFn(i))): StateMachine[Seq[Unit]]).get
+    (Traverse[Seq].traverse(inputs)(step.curried.andThen(State.modify)): StateMachine[Seq[Unit]]).get
       .map((m: Machine) => (coins(m), candies(m)))
   }
 
