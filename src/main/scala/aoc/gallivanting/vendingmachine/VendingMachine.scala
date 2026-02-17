@@ -30,10 +30,10 @@ object VendingMachine {
   def removeCandy(m: Machine): Machine = m.copy(_2 = m._2.copy(_2 = m._2._2 - 1))
 
   def acceptCoin(m: Machine): Machine =
-    if (candies(m) == 0) m else unlock.andThen(addCoin)(m)
+    if candies(m) == 0 then m else unlock.andThen(addCoin)(m)
 
   def acceptTurn(m: Machine): Machine =
-    if (locked(m)) m else lock.andThen(removeCandy)(m)
+    if locked(m) then m else lock.andThen(removeCandy)(m)
 
   def simulate(inputs: Seq[Input]): State[Machine, MachineContents] = {
     val updateFn: Input => Machine => Machine = { (input: Input) => (m: Machine) =>
@@ -43,18 +43,19 @@ object VendingMachine {
       }
     }
 
-    State
-      .empty[Machine, Unit]
-      .flatMap(_ => Traverse[Seq].traverse(inputs)((i: Input) => State.modify(updateFn(i))))
-      .get
+    type StateMachine[X] = State[Machine, X]
+
+    (Traverse[Seq].traverse(inputs)((i: Input) => State.modify(updateFn(i))): StateMachine[Seq[Unit]]).get
       .map((m: Machine) => (coins(m), candies(m)))
   }
 
   // Start out with a vending machine of 10 coins and 5 candies and use it until there's only one candy left.
-  def simulateExample(m: Machine = (true, (10, 5))): Machine = {
-    val inputs                     = List(Coin, Turn, Coin, Turn, Coin, Turn, Coin, Turn)
-    val (machine, machineContents) = simulate(inputs).run(m).value
-    assert((14, 1) == machineContents)
+  @main def simulateExample(isLocked: Boolean = true, coins: Int = 10, candies: Int = 5, inputs: Int*): Machine = {
+    val inputz: Seq[Int] = if inputs.isEmpty then List(Coin, Turn, Coin, Turn, Coin, Turn, Coin, Turn) else inputs
+    val m = (isLocked, (coins, candies))
+    val (machine, (coinz, candiez)) = simulate(inputz).run(m).value
+    assert(coinz == coins + inputz.filter(_ == Coin).size)
+    assert(candies == candies - inputz.filter(_ == Turn).size)
     machine
   }
 
