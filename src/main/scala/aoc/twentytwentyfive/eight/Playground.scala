@@ -6,6 +6,8 @@ import scala.collection.immutable.HashSet
 import pprint.pprintln
 import scala.annotation.tailrec
 import cats.data.StateT
+import cats.syntax.all._
+import cats.Traverse
 
 object Playground extends InputContextProvider {
 
@@ -154,11 +156,9 @@ object Playground extends InputContextProvider {
     val coordCombos = allCoordCombos(coords.size)
     val distances = coordDistances(coords, coordCombos)
     val updateFn = connectionUpdate(coords, distances, connectionLimit, _)
- 
-    val program: ConnectionState =
-      coordCombos.indices.foldLeft(StateT.pure[EitherConnectResultOrA, Connections, Unit](())) { (acc, i) =>
-        acc.flatMap(_ => updateFn(i))
-      }
+
+    val program: ConnectionState = Traverse[Seq].traverse(coordCombos.indices)(updateFn).void
+
     program.run(Connections()).swap.getOrElse(throw new Exception("`connect` state folding failed."))
   }
 
