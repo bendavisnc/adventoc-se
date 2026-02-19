@@ -160,14 +160,15 @@ object Playground extends InputContextProvider {
     }
 
   def connect(coords: Vector[Coord3D], connectionLimit: Option[Int] = None): ConnectResult = {
-    val coordCombos       = allCoordCombos(coords.size)
-    val distances         = coordDistances(coords, coordCombos)
-    val updateFnUncurried = connectionUpdate(coords, distances, connectionLimit, _, _)
+    val coordCombos = allCoordCombos(coords.size)
+    val distances   = coordDistances(coords, coordCombos)
     val updateFn: Int => Connections => Either[ConnectResult, Connections] =
-      updateFnUncurried.curried
+      connectionUpdate.curried(coords)(distances)(connectionLimit)
 
     val program: ConnectionState =
-      Traverse[Seq].traverse(coordCombos.indices)(updateFn.andThen(StateT.modifyF)).void
+      Traverse[Seq]
+        .traverse(coordCombos.indices)(updateFn.andThen(StateT.modifyF): Int => ConnectionState)
+        .void
 
     program
       .run(Connections())
