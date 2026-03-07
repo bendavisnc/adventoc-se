@@ -75,8 +75,8 @@ object PrintingDepartment extends InputContextProvider {
   ): Grid =
     grid.zipWithIndex.map { (row, y) =>
       row.zipWithIndex.map { (cell, x) =>
-        if (cell != PaperRoll) PaperRollAbsent
-        else if (counts.getOrElse((x, y), 0) <= n) PaperRollAbsent
+        if cell != PaperRoll then PaperRollAbsent
+        else if counts.getOrElse((x, y), 0) <= n then PaperRollAbsent
         else PaperRoll
       }
     }
@@ -85,14 +85,13 @@ object PrintingDepartment extends InputContextProvider {
     type S = (Grid, Option[Int], Int)
     val seed: S = (grid, None, 0)
     LazyList
-      .iterate(seed) {
-        case (grid, _, acc) =>
-          val counts  = adjacencyCounts(grid)
-          val removed = countsLessThanSummed(grid, counts, n)
-          (gridNext(grid, counts, n), Option(removed), acc + removed)
+      .iterate(seed) { case (grid, _, acc) =>
+        val counts  = adjacencyCounts(grid)
+        val removed = countsLessThanSummed(grid, counts, n)
+        (gridNext(grid, counts, n), Option(removed), acc + removed)
       }
-      .collectFirst {
-        case (_, Some(0), acc) => acc
+      .collectFirst { case (_, Some(0), acc) =>
+        acc
       }
       .getOrElse(throw new Exception("Unable to iterate to zero counts."))
   }
@@ -103,8 +102,7 @@ object PrintingDepartment extends InputContextProvider {
       val grid       = parseInput(input())
 
       val result =
-        if (continuous)
-          countsLessThanContinuous(grid, AdjacencyLimit)
+        if continuous then countsLessThanContinuous(grid, AdjacencyLimit)
         else {
           val counts = adjacencyCounts(grid)
           countsLessThanSummed(grid, counts, AdjacencyLimit)

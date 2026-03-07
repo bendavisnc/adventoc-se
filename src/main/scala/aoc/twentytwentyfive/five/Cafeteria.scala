@@ -4,7 +4,7 @@ import aoc.*
 
 object Cafeteria extends InputContextProvider {
 
-  type Id = Long
+  type Id    = Long
   type Range = (Long, Long)
 
   def parseInput(input: String): (Seq[Range], Seq[Id]) =
@@ -23,7 +23,7 @@ object Cafeteria extends InputContextProvider {
 
   def freshIdsCount(ranges: Seq[Range], ids: Seq[Id]) =
     val rangePredicates: Seq[Long => Boolean] = ranges.map(isInRange.tupled)
-    val rangeUberPredicate: Long => Boolean = i =>
+    val rangeUberPredicate: Long => Boolean   = i =>
       rangePredicates.foldRight(false)((p, acc) => {
         p(i) || acc
       })
@@ -46,7 +46,7 @@ object Cafeteria extends InputContextProvider {
 
   def main(args: Array[String]): Unit =
     time {
-      val allIds = args.headOption.exists(_.toBoolean)
+      val allIds        = args.headOption.exists(_.toBoolean)
       val (ranges, ids) = parseInput(input())
       println(if allIds then freshIdsRangeSum(ranges) else freshIdsCount(ranges, ids))
     }

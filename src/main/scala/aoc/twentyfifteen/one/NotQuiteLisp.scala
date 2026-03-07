@@ -9,7 +9,7 @@ object NotQuiteLisp extends InputContextProvider {
     c match {
       case '(' => Step.Up
       case ')' => Step.Down
-      case _ =>
+      case _   =>
         throw new Exception(s"Unexpected character to convert to step from parenthesis, `$c`.")
     }
 
@@ -23,15 +23,12 @@ object NotQuiteLisp extends InputContextProvider {
   type StepState         = StateT[EitherIndexOrA, S, Unit]
 
   def stepUpdate(step: Step): StepState =
-    StateT {
-      case (floor, idx) =>
-        val nextFloor = floor + step.toInt
-        val nextIdx   = idx + 1
+    StateT { case (floor, idx) =>
+      val nextFloor = floor + step.toInt
+      val nextIdx   = idx + 1
 
-        if (nextFloor == -1)
-          Left(nextIdx)
-        else
-          Right(((nextFloor, nextIdx), ()))
+      if nextFloor == -1 then Left(nextIdx)
+      else Right(((nextFloor, nextIdx), ()))
     }
 
   def floorStepsBasementFind(steps: Seq[Step]): Int = {
@@ -48,10 +45,8 @@ object NotQuiteLisp extends InputContextProvider {
     time {
       val isBasementFind = args.headOption.exists(_.toBoolean)
       println {
-        if (isBasementFind)
-          parseInput.andThen(floorStepsBasementFind)(input())
-        else
-          parseInput.andThen(floorStepsSimpleSum)(input())
+        if isBasementFind then parseInput.andThen(floorStepsBasementFind)(input())
+        else parseInput.andThen(floorStepsSimpleSum)(input())
       }
     }
 }

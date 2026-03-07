@@ -5,10 +5,10 @@ import pprint.pprintln
 
 object Laboratories extends InputContextProvider {
 
-  val Start: Char = 'S'
-  val Beam: Char = '|'
+  val Start: Char    = 'S'
+  val Beam: Char     = '|'
   val Splinter: Char = '^'
-  val Vacancy: Char = '.'
+  val Vacancy: Char  = '.'
 
   type Grid = Seq[String]
 
@@ -26,11 +26,11 @@ object Laboratories extends InputContextProvider {
     } yield (x, y)
 
   def beamInsertStep(grid: Grid, coord: Coord): Grid =
-    val (x, y) = coord
-    lazy val here = grid.lift(y).flatMap(_.lift(x))
-    lazy val top = grid.lift(y - 1).flatMap(_.lift(x))
-    lazy val left = grid.lift(y).flatMap(_.lift(x - 1))
-    lazy val right = grid.lift(y).flatMap(_.lift(x + 1))
+    val (x, y)       = coord
+    lazy val here    = grid.lift(y).flatMap(_.lift(x))
+    lazy val top     = grid.lift(y - 1).flatMap(_.lift(x))
+    lazy val left    = grid.lift(y).flatMap(_.lift(x - 1))
+    lazy val right   = grid.lift(y).flatMap(_.lift(x + 1))
     val shouldInsert = (here, top, left, right) match {
       case (Some(Vacancy), Some(Start | Beam), _, _) => true
       case (_, _, Some(Splinter), _)                 => true
@@ -53,11 +53,13 @@ object Laboratories extends InputContextProvider {
     val bounds: Coord = (grid(0).size, grid.size)
     allCoords(bounds).foldLeft(grid)(beamInsertStep)
 
-  def gridBranchingPerColumnStep(acc: BranchingCountsPerColumn, row: String): BranchingCountsPerColumn =
+  def gridBranchingPerColumnStep(acc: BranchingCountsPerColumn,
+                                 row: String
+  ): BranchingCountsPerColumn =
     acc.toSeq
       .flatMap { case (i, n) =>
         if row.charAt(i) == Splinter then Seq(i - 1 -> n, i + 1 -> n)
-        else Seq(i -> n)
+        else Seq(i                                  -> n)
       }
       .groupMapReduce(_._1)(_._2)(_ + _)
 
@@ -68,7 +70,7 @@ object Laboratories extends InputContextProvider {
   def main(args: Array[String]): Unit =
     time {
       val quantum = args.headOption.exists(_.toBoolean)
-      val result = if quantum then {
+      val result  = if quantum then {
         gridBranchingPerColumn(parseInput(input())).values.sum
       } else {
         beamSplittersCount(insertBeams(parseInput(input())))

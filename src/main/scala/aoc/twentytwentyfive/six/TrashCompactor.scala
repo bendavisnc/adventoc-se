@@ -8,7 +8,10 @@ object TrashCompactor extends InputContextProvider {
 
   type Operator = (Long, Long) => Long
 
-  case class ProcessStep(operator: Option[Operator] = None, operands: List[Long] = Nil, results: List[Long] = Nil)
+  case class ProcessStep(operator: Option[Operator] = None,
+                         operands: List[Long] = Nil,
+                         results: List[Long] = Nil
+  )
 
   def parseInput(input: String): Grid =
     input.linesIterator.map(row => row.split("\\s+").filter(!_.isEmpty()).toList).toList
@@ -38,13 +41,15 @@ object TrashCompactor extends InputContextProvider {
 
   def processMathStep(acc: ProcessStep, column: Seq[String]): ProcessStep =
     lazy val operatorOpt = columnToOperator(column)
-    lazy val operandOpt = columnToOperand(column.reverse)
+    lazy val operandOpt  = columnToOperand(column.reverse)
     (acc: @unchecked) match {
       case ProcessStep(Some(op), operandsAcc, resultsAcc) =>
         ProcessStep().copy(results = resultsAcc.prepended(operandsAcc.reduce(op)))
       case _ if operatorOpt.isDefined =>
-        acc.copy(operator = operatorOpt, operands = acc.operands.prependedAll(columnToOperand(column.tail.reverse)))
-      case  _ if operandOpt.isDefined =>
+        acc.copy(operator = operatorOpt,
+                 operands = acc.operands.prependedAll(columnToOperand(column.tail.reverse))
+        )
+      case _ if operandOpt.isDefined =>
         acc.copy(operands = acc.operands.prependedAll(operandOpt))
     }
 
@@ -56,7 +61,7 @@ object TrashCompactor extends InputContextProvider {
   def main(args: Array[String]): Unit =
     time {
       val rightToLeft = args.headOption.exists(_.toBoolean)
-      val results = if rightToLeft then {
+      val results     = if rightToLeft then {
         processMathOpsRightToLeft(gridRowsColumnsSwitch(parseInputKeepWhiteSpace(input())))
       } else {
         processMathOps(gridRowsColumnsSwitch(parseInput(input())))
