@@ -13,6 +13,8 @@ object MovieTheater extends InputContextProvider {
 
   type Tile = String
 
+  val foundTile = "🟪"
+
   val redTile = "🟥"
 
   val greenTile = "🟩"
@@ -92,8 +94,13 @@ object MovieTheater extends InputContextProvider {
     val (coordsFound, areaFound) = coordsAndAreas(0)
     val isRedTile                = coords.toSet.contains
     val isRedOrGreenTile         = coordsToConnectedSet(coords)
-    val coordToTile              = (c: Coord) =>
-      if isRedTile(c) then redTile else if isRedOrGreenTile(c) then greenTile else voidTile
+    val isFoundTile              = coordsFound.toList.toSet.contains
+    val coordToTile              = (coord: Coord) =>
+      Seq((isFoundTile, foundTile), (isRedTile, redTile), (isRedOrGreenTile, greenTile))
+        .collectFirst {
+          case (isSaidTile, saidTile) if isSaidTile(coord) => saidTile
+        }
+        .getOrElse(voidTile)
     val grid =
       if skipGridPrint then None
       else
