@@ -15,6 +15,8 @@ object MovieTheater extends InputContextProvider {
 
   val redTile = "🟥"
 
+  val greenTile = "🟩"
+
   val voidTile = "⬛"
 
   case class FindResult(area: Long, coords: (Coord, Coord), grid: Option[String] = None)
@@ -64,17 +66,35 @@ object MovieTheater extends InputContextProvider {
   def gridToString(grid: Grid): String =
     String.join("\n", grid.map(row => String.join("", row *)) *)
 
+  def coordsToConnectedSet(coords: Seq[Coord]): Set[Coord] =
+    val asToBs: Seq[(Coord, Coord)] =
+      coords.toSeq.sliding(2).map(v => (v.head, v.last)).toSeq.appended((coords.last, coords.head))
+    asToBs.foldLeft(Set.empty[Coord]) {
+      case (acc, ((x1, y1), (x2, y2))) if x1 == x2 => {
+        val List(startY, endY) = (y1, y2).toList.sorted
+        acc.concat(Range(startY, endY + 1).map(y => (x1, y)))
+      }
+      case (acc, ((x1, y1), (x2, y2))) if y1 == y2 => {
+        val List(startX, endX) = (x1, x2).toList.sorted
+        acc.concat(Range(startX, endX + 1).map(x => (x, y1)))
+      }
+      case (_, (c1, c2)) => throw new Exception(s"bad state, `${(c1, c2)}`.")
+    }
+
   def find(coords: Seq[Coord],
            respectBoundary: Boolean = false,
            skipGridPrint: Boolean = false
   ): FindResult = {
-    val maxX: Int      = coords.map(_._1).max + 2
-    val maxY: Int      = coords.map(_._2).max + 2
+    val gridPadding    = 2
+    val maxX: Int      = coords.map(_._1).max + gridPadding
+    val maxY: Int      = coords.map(_._2).max + gridPadding
     val coordsAndAreas = coordsByArea(coords = coords, coordCombos = allCoordCombos(coords.size))
     val (coordsFound, areaFound) = coordsAndAreas(0)
     val isRedTile                = coords.toSet.contains
-    val coordToTile              = (c: Coord) => if isRedTile(c) then redTile else voidTile
-    val grid                     =
+    val isRedOrGreenTile         = coordsToConnectedSet(coords)
+    val coordToTile              = (c: Coord) =>
+      if isRedTile(c) then redTile else if isRedOrGreenTile(c) then greenTile else voidTile
+    val grid =
       if skipGridPrint then None
       else
         Option(
@@ -87,12 +107,20 @@ object MovieTheater extends InputContextProvider {
 
   def main(args: Array[String]): Unit =
     time {
-      val skipGridPrint = args.headOption match
-        case Some("--skip-grid-print") => true
-        case _                         => false
+      val skipGridPrint =
+        args.headOption.flatMap(arg => "--skip-grid-print".r.findFirstMatchIn(arg)).isDefined
+
+      val compress =
+        args.headOption.flatMap(arg => "--compress".r.findFirstMatchIn(arg)).isDefined
+
+      val respectBoundary =
+        args.headOption.flatMap(arg => "--respect-boundary".r.findFirstMatchIn(arg)).isDefined
 
       val found =
-        find(coords = parseInput(input()), respectBoundary = false, skipGridPrint = skipGridPrint)
+        find(coords = parseInput(input()),
+             respectBoundary = respectBoundary,
+             skipGridPrint = skipGridPrint
+        )
       if !skipGridPrint then println(found.grid.get)
       println(found.area)
     }

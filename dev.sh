@@ -12,6 +12,7 @@
 # sbt "~runMain aoc.gallivanting.vendingmachine.wat"
 # sbt "~runMain aoc.twentytwentyfive.eight.Playground --connection-limit=1000"
 # sbt "~runMain aoc.twentytwentyfive.eight.Playground --connection-limit=10"
-sbt "~runMain aoc.twentytwentyfive.nine.MovieTheater --skip-grid-print"
+# sbt "~runMain aoc.twentytwentyfive.nine.MovieTheater --skip-grid-print"
+sbt "~runMain aoc.twentytwentyfive.nine.MovieTheater"
 # sbt "~runMain aoc.gallivanting.vendingmachine.simulateExample"
 #sbt "~runMain aoc.twentytwentyfive.two.GiftShop"
