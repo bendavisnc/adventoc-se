@@ -21,6 +21,8 @@ object MovieTheater extends InputContextProvider {
 
   val voidTile = "⬛"
 
+  val outsideTile = "⬜"
+
   case class FindResult(area: Long, coords: (Coord, Coord), grid: Option[String] = None)
 
   def parseInput(input: String): Vector[Coord] =
@@ -83,6 +85,25 @@ object MovieTheater extends InputContextProvider {
       case (_, (c1, c2)) => throw new Exception(s"bad state, `${(c1, c2)}`.")
     }
 
+  def outsideSet(width: Int, height: Int, isBoundary: Coord => Boolean): Set[Coord] =
+    val directions = Seq((-1, 0), (1, 0), (0, -1), (0, 1))
+    def loop(frontier: Seq[Coord], visited: Set[Coord], outside: Set[Coord]): Set[Coord] =
+      frontier match {
+        case (x, y) :: more => {
+          if visited((x, y)) || x < 0 || y < 0 || x >= width || y >= height || isBoundary((x, y))
+          then loop(more, visited, outside)
+          else
+            val extendedFrontier = more.concat(directions.map { case (dx, dy) =>
+              (x + dx, y + dy)
+            })
+            loop(extendedFrontier, visited.+((x, y)), outside.+((x, y)))
+        }
+        case Nil => outside
+      }
+    val topLeft = (0, 0)
+    assert(!isBoundary(topLeft), "Bad assumption, top left is included in boundary from input.")
+    loop(Seq((0, 0)), Set.empty, Set.empty)
+
   def find(coords: Seq[Coord],
            respectBoundary: Boolean = false,
            skipGridPrint: Boolean = false
@@ -94,9 +115,14 @@ object MovieTheater extends InputContextProvider {
     val (coordsFound, areaFound) = coordsAndAreas(0)
     val isRedTile                = coords.toSet.contains
     val isRedOrGreenTile         = coordsToConnectedSet(coords)
+    val isOutsideTile            = outsideSet(width = maxX, height = maxY, isRedOrGreenTile)
     val isFoundTile              = coordsFound.toList.toSet.contains
     val coordToTile              = (coord: Coord) =>
-      Seq((isFoundTile, foundTile), (isRedTile, redTile), (isRedOrGreenTile, greenTile))
+      Seq((isFoundTile, foundTile),
+          (isRedTile, redTile),
+          (isRedOrGreenTile, greenTile),
+          (isOutsideTile, outsideTile)
+      )
         .collectFirst {
           case (isSaidTile, saidTile) if isSaidTile(coord) => saidTile
         }
