@@ -110,18 +110,21 @@ class PlaygroundTest extends AnyFunSuite {
     val coordCombos = allCoordCombos(coordCount)
     val distances = coordDistances(coords, coordCombos)
 
+    val updateFn: Int => ConnectionState =
+      i => StateT.modifyF(connectionUpdate.curried(coords)(distances)(None)(i))
+
     val program: ConnectionState =
       StateT
         .pure[EitherConnectResultOrA, Connections, Unit](())
-        .flatMap(_ => connectionUpdate(coords, distances, None, 0))
-        .flatMap(_ => connectionUpdate(coords, distances, None, 1))
+        .flatMap(_ => updateFn(0))
+        .flatMap(_ => updateFn(1))
 
     val Right((acc, _)) = program.run(Connections()): @unchecked
     assert(1 == acc.connectionGroups.size)
 
     val program2: ConnectionState =
       program
-        .flatMap(_ => connectionUpdate(coords, distances, None, 2))
+        .flatMap(_ => updateFn(2))
 
     // on the third pass, a new junction box connection set is added
     val Right((acc2, _)) = program2.run(Connections()): @unchecked
