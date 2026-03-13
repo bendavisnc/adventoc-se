@@ -25,6 +25,8 @@ object MovieTheater extends InputContextProvider {
 
   case class FindResult(area: Long, coords: (Coord, Coord), grid: Option[String] = None)
 
+  case class Compressed(coords: Seq[Coord], uncompress: Coord => Coord)
+
   def parseInput(input: String): Vector[Coord] =
     input.linesIterator.toSeq.map { case s"${a},${b}" =>
       (a.toInt, b.toInt)
@@ -43,14 +45,15 @@ object MovieTheater extends InputContextProvider {
     }
 
   def coordsByArea(coords: Seq[Coord],
-                   coordCombos: Seq[CoordIndexPair]
+                   coordCombos: Seq[CoordIndexPair],
+                   uncompress: Coord => Coord
   ): Seq[((Coord, Coord), Long)] =
     (for {
       (i, j) <- coordCombos
       ci @ (x1, y1) = coords(i)
       cj @ (x2, y2) = coords(j)
       if x1 != x2 && y1 != y2
-      a = area(ci, cj)
+      a = area(uncompress(ci), uncompress(cj))
     } yield ((ci, cj), a)).sortBy(_._2)(Ordering.Long.reverse)
 
   def emptyGrid(width: Int, height: Int): Grid =
@@ -104,20 +107,65 @@ object MovieTheater extends InputContextProvider {
     assert(!isBoundary(topLeft), "Bad assumption, top left is included in boundary from input.")
     loop(Seq((0, 0)), Set.empty, Set.empty)
 
+  def allCorners(coordA: Coord, coordB: Coord): Seq[Coord] =
+    (coordA, coordB) match
+      case ((x1, y1), (x2, y2)) =>
+        val leftMostX = Seq(x1, x2).sorted.head
+        val topMostY  = Seq(y1, y2).sorted.head
+        val dx        = (x2 - x1).abs
+        val dy        = (y2 - y1).abs
+        Seq((leftMostX, topMostY),
+            (leftMostX + dx, topMostY),
+            (leftMostX + dx, topMostY + dy),
+            (leftMostX, topMostY + dy)
+        )
+
+  def compressed(coords: Seq[Coord]): Compressed =
+    val uniqueX                       = coords.map(_._1).toSet.toSeq.sorted
+    val xToI: Map[Int, Int]           = uniqueX.zipWithIndex.map { case (x, i) => (x, i + 1) }.toMap
+    val iToX: Map[Int, Int]           = xToI.map(_.swap)
+    val uniqueY                       = coords.map(_._2).toSet.toSeq.sorted
+    val yToI: Map[Int, Int]           = uniqueY.zipWithIndex.map { case (y, i) => (y, i + 1) }.toMap
+    val iToY: Map[Int, Int]           = yToI.map(_.swap)
+    def compress(coord: Coord): Coord = (xToI(coord._1), yToI(coord._2))
+    def uncompress(coord: Coord): Coord = (iToX(coord._1), iToY(coord._2))
+    Compressed(coords = coords.map(compress), uncompress = uncompress)
+
   def find(coords: Seq[Coord],
+           compress: Boolean = false,
            respectBoundary: Boolean = false,
            skipGridPrint: Boolean = false
   ): FindResult = {
-    val gridPadding    = 2
-    val maxX: Int      = coords.map(_._1).max + gridPadding
-    val maxY: Int      = coords.map(_._2).max + gridPadding
-    val coordsAndAreas = coordsByArea(coords = coords, coordCombos = allCoordCombos(coords.size))
-    val (coordsFound, areaFound) = coordsAndAreas(0)
-    val isRedTile                = coords.toSet.contains
-    val isRedOrGreenTile         = coordsToConnectedSet(coords)
+    val gridPadding      = 2
+    val compressedCoords = if compress then compressed(coords) else null
+    val coordinates      = if compress then compressedCoords.coords else coords
+    val maxX: Int        = coordinates.map(_._1).max + gridPadding
+    val maxY: Int        = coordinates.map(_._2).max + gridPadding
+    val uncompress       = if compress then compressedCoords.uncompress else identity[Coord]
+    val coordsAndAreas   = coordsByArea(coords = coordinates,
+                                      coordCombos = allCoordCombos(coordinates.size),
+                                      uncompress = uncompress
+    )
+    val isRedTile                = coordinates.toSet.contains
+    val isRedOrGreenTile         = coordsToConnectedSet(coordinates)
     val isOutsideTile            = outsideSet(width = maxX, height = maxY, isRedOrGreenTile)
-    val isFoundTile              = coordsFound.toList.toSet.contains
-    val coordToTile              = (coord: Coord) =>
+    val (coordsFound, areaFound) =
+      if respectBoundary then
+        coordsAndAreas
+          .filter {
+            case ((coordA, coordB), _) => {
+              coordsToConnectedSet(coords = allCorners(coordA, coordB)).forall(coord =>
+                !isOutsideTile(coord)
+              )
+            }
+          }
+          .headOption
+          .getOrElse(
+            throw new Exception("Couldn't find any rectangle with a perimeter inside of boundary.")
+          )
+      else coordsAndAreas(0)
+    val isFoundTile = coordsFound.toList.toSet.contains
+    val coordToTile = (coord: Coord) =>
       Seq((isFoundTile, foundTile),
           (isRedTile, redTile),
           (isRedOrGreenTile, greenTile),
@@ -140,17 +188,18 @@ object MovieTheater extends InputContextProvider {
 
   def main(args: Array[String]): Unit =
     time {
-      val skipGridPrint =
-        args.headOption.flatMap(arg => "--skip-grid-print".r.findFirstMatchIn(arg)).isDefined
-
       val compress =
         args.headOption.flatMap(arg => "--compress".r.findFirstMatchIn(arg)).isDefined
 
       val respectBoundary =
         args.headOption.flatMap(arg => "--respect-boundary".r.findFirstMatchIn(arg)).isDefined
 
+      val skipGridPrint =
+        args.headOption.flatMap(arg => "--skip-grid-print".r.findFirstMatchIn(arg)).isDefined
+
       val found =
         find(coords = parseInput(input()),
+             compress = compress,
              respectBoundary = respectBoundary,
              skipGridPrint = skipGridPrint
         )
