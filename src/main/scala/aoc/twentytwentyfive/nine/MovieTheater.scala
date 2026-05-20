@@ -154,9 +154,7 @@ object MovieTheater extends InputContextProvider {
         coordsAndAreas
           .filter {
             case ((coordA, coordB), _) => {
-              coordsToConnectedSet(coords = allCorners(coordA, coordB)).forall(coord =>
-                !isOutsideTile(coord)
-              )
+              coordsToConnectedSet(coords = allCorners(coordA, coordB)).forall(!isOutsideTile(_))
             }
           }
           .headOption

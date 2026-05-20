@@ -1,9 +1,10 @@
 package aoc.twentytwentyfive.nine
 
-import org.scalatest.funsuite.AnyFunSuite
-import scala.collection.immutable.HashSet
-import cats.data.StateT
 import aoc.twentytwentyfive.nine.MovieTheater.*
+import cats.data.StateT
+import org.scalatest.funsuite.AnyFunSuite
+
+import scala.collection.immutable.HashSet
 
 class MovieTheaterTest extends AnyFunSuite {
 
