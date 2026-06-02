@@ -7,7 +7,11 @@ class TrashCompactorTest extends AnyFunSuite {
 
   test("input is parsed correctly") {
     assert(
-      List(List("1", "2", "3"), List("4", "5", "6"), List("7", "8", "9"), List("a", "b", "c")) == parseInput(
+      List(List("1", "2", "3"),
+           List("4", "5", "6"),
+           List("7", "8", "9"),
+           List("a", "b", "c")
+      ) == parseInput(
         s"""1 2 3
            |4 5 6
            |7 8 9
@@ -32,7 +36,11 @@ class TrashCompactorTest extends AnyFunSuite {
   }
 
   test("grid row column switch") {
-    assert(List(List("a", "c"), List("b", "d")) == gridRowsColumnsSwitch(List(List("a", "b"), List("c", "d"))))
+    assert(
+      List(List("a", "c"), List("b", "d")) == gridRowsColumnsSwitch(
+        List(List("a", "b"), List("c", "d"))
+      )
+    )
     assert(
       List(List("a", "d"), List("b", "e"), List("c", "f")) == gridRowsColumnsSwitch(
         List(List("a", "b", "c"), List("d", "e", "f"))
@@ -49,7 +57,8 @@ class TrashCompactorTest extends AnyFunSuite {
   }
 
   test("process math operations -- right to left") {
-    val processMathOps_ = processMathOpsRightToLeft.compose(gridRowsColumnsSwitch).compose(parseInputKeepWhiteSpace)
+    val processMathOps_ =
+      processMathOpsRightToLeft.compose(gridRowsColumnsSwitch).compose(parseInputKeepWhiteSpace)
     assert(List(8544, 625, 3253600, 1058) == processMathOps_("""123 328  51 64 
                                                                | 45 64  387 23 
                                                                |  6 98  215 314

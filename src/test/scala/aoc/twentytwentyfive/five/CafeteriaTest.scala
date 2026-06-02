@@ -20,8 +20,14 @@ class CafeteriaTest extends AnyFunSuite {
   }
 
   test("`rangesNoIntersections`") {
-    assert(Seq((3, 5), (10, 20)) == rangesNoIntersections(Seq((3, 5), (10, 14), (12, 18), (13, 14), (16, 20))))
-    assert(Seq((3, 5), (10, 20)) == rangesNoIntersections(Seq((3, 5), (10, 14), (16, 20), (12, 18))))
+    assert(
+      Seq((3, 5), (10, 20)) == rangesNoIntersections(
+        Seq((3, 5), (10, 14), (12, 18), (13, 14), (16, 20))
+      )
+    )
+    assert(
+      Seq((3, 5), (10, 20)) == rangesNoIntersections(Seq((3, 5), (10, 14), (16, 20), (12, 18)))
+    )
   }
 
   test("`freshIdsRangeSum`") {

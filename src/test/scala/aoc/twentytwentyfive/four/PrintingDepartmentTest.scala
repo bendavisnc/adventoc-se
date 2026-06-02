@@ -1,6 +1,6 @@
 package aoc.twentytwentyfive.four
 
-import aoc.twentytwentyfive.four.PrintingDepartment._
+import aoc.twentytwentyfive.four.PrintingDepartment.*
 import org.scalatest.funsuite.AnyFunSuite
 
 class PrintingDepartmentTest extends AnyFunSuite {
@@ -11,15 +11,15 @@ class PrintingDepartmentTest extends AnyFunSuite {
 
   test("counts are added correctly") {
     val grid = parseInput("""..@@.@@@@.
-                             |@@@.@.@.@@
-                             |@@@@@.@.@@
-                             |@.@@@@..@.
-                             |@@.@@@@.@@
-                             |.@@@@@@@.@
-                             |.@.@.@.@@@
-                             |@.@@@.@@@@
-                             |.@@@@@@@@.
-                             |@.@.@@@.@.""".stripMargin)
+                            |@@@.@.@.@@
+                            |@@@@@.@.@@
+                            |@.@@@@..@.
+                            |@@.@@@@.@@
+                            |.@@@@@@@.@
+                            |.@.@.@.@@@
+                            |@.@@@.@@@@
+                            |.@@@@@@@@.
+                            |@.@.@@@.@.""".stripMargin)
 
     val counts = adjacencyCounts(grid)
     assert(13 == countsLessThanSummed(grid, counts, AdjacencyLimit))

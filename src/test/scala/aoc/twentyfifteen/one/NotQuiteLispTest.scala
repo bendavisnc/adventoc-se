@@ -9,7 +9,7 @@ import aoc.twentyfifteen.one.NotQuiteLisp.{
   S,
   StepState
 }
-import aoc.twentyfifteen.one.Step.{ Down, Up }
+import aoc.twentyfifteen.one.Step.{Down, Up}
 import cats.data.StateT
 import org.scalatest.funsuite.AnyFunSuite
 

@@ -14,5 +14,8 @@ lazy val root = (project in file("."))
     ),
     Compile / compile := (Compile / compile)
       .dependsOn(Compile / scalafmt)
+      .value,
+    Test / compile := (Test / compile)
+      .dependsOn(Test / scalafmt)
       .value
   )

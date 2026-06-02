@@ -1,6 +1,6 @@
 package aoc.twentytwentyfive.one
 
-import aoc.twentytwentyfive.one.{ DialStep, SecretEntrance }
+import aoc.twentytwentyfive.one.{DialStep, SecretEntrance}
 import org.scalatest.funsuite.AnyFunSuite
 
 class SecretEntranceTest extends AnyFunSuite {
